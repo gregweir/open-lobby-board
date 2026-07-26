@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Open Lobby Board
+Comment=Start the lobby display in Chromium kiosk mode
+Exec=/opt/open-lobby-board/deploy/kiosk-watchdog.sh
+Terminal=false
+X-GNOME-Autostart-enabled=true

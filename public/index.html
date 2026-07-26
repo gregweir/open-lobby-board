@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Lobby Board</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body class="display">
+  <div id="emergency" class="emergency hidden" role="alert"></div>
+  <main class="board">
+    <section class="left">
+      <div class="hero">
+        <img id="hero-img" alt="">
+        <div class="hero-overlay">
+          <h1 id="welcome-headline">Welcome</h1>
+          <p id="welcome-subheadline">Nova Scotia</p>
+        </div>
+      </div>
+      <div class="highlights" id="highlights" aria-label="Local highlights"></div>
+    </section>
+    <aside class="right">
+      <div class="clock">
+        <div id="date" class="date"></div>
+        <div id="time" class="time"></div>
+      </div>
+      <div class="weather" id="weather" aria-label="Weather">
+        <div class="cal-empty">Weather unavailable</div>
+      </div>
+      <div class="calendar" id="calendar" aria-label="Calendar">
+        <h2>What's On</h2>
+        <p class="cal-empty">No scheduled events today</p>
+      </div>
+      <div class="dining" id="dining"></div>
+      <div class="info-qr">
+        <div class="guest-info" id="guest-info"></div>
+        <div class="qr-panel" id="qr-panel"></div>
+      </div>
+    </aside>
+  </main>
+  <div id="status" class="status hidden" aria-hidden="true"></div>
+  <script src="/vendor/qrcode.js"></script>
+  <script src="/display.js"></script>
+</body>
+</html>

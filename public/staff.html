@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Lobby Board — Staff</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body class="staff">
+  <div id="login" class="login">
+    <h1>Staff sign in</h1>
+    <p class="help">Enter the staff password to edit the lobby screen.</p>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Password">
+    <button id="login-btn">Sign in</button>
+    <p id="login-err" class="err hidden"></p>
+  </div>
+
+  <div id="editor" class="editor hidden">
+    <header class="editor-head">
+      <h1>Edit the lobby screen</h1>
+      <p class="help">Make changes below, then publish to show them on the lobby TV.</p>
+    </header>
+    <div id="msg" class="msg hidden"></div>
+
+    <details open><summary>Welcome</summary>
+      <label>Welcome headline<input id="welcome-headline" type="text"></label>
+      <label>Subheadline<input id="welcome-subheadline" type="text"></label>
+      <p class="help">The big greeting at the top of the screen.</p>
+    </details>
+
+    <details open><summary>Hero image</summary>
+      <div id="hero-picker" class="img-picker"></div>
+      <label class="upload">Upload a new image<input id="hero-upload" type="file" accept="image/*"></label>
+    </details>
+
+    <details open><summary>Background</summary>
+      <label>Background colour
+        <input id="bg-color" type="color" value="#e6f0f5">
+      </label>
+      <p class="help">A background image overrides the colour. If no image is chosen, the colour is used.</p>
+      <div id="bg-picker" class="img-picker"></div>
+      <label class="upload">Upload a background image<input id="bg-upload" type="file" accept="image/*"></label>
+    </details>
+
+    <details open><summary>Dining feature</summary>
+      <label>Section title<input id="dining-title" type="text"></label>
+      <label>Featured item name<input id="dining-featureName" type="text"></label>
+      <label>Short description<input id="dining-featureDesc" type="text"></label>
+      <label>Price<input id="dining-featurePrice" type="text"></label>
+      <label>Restaurant hours<input id="dining-hours" type="text"></label>
+    </details>
+
+    <details open><summary>Menu QR</summary>
+      <label>Menu page URL<input id="menuQr-url" type="url"></label>
+      <label>Label<input id="menuQr-label" type="text"></label>
+      <label>Subtitle<input id="menuQr-subtitle" type="text"></label>
+      <label class="check"><input id="menuQr-show" type="checkbox"> Show this on the lobby screen</label>
+    </details>
+
+    <details open><summary>Guest Wi-Fi</summary>
+      <label>Guest Wi-Fi network name<input id="wifi-ssid" type="text"></label>
+      <label>Password<input id="wifi-password" type="text"></label>
+      <label>Security
+        <select id="wifi-security"><option>WPA</option><option>WPA2</option><option>None</option></select>
+      </label>
+      <label class="check"><input id="wifi-show" type="checkbox"> Show the Wi-Fi QR on the lobby screen</label>
+      <p class="help">Only ever use the guest network here — never the staff network.</p>
+      <div id="wifi-preview" class="qr-preview"></div>
+    </details>
+
+    <details><summary>Guest notices (up to 3)</summary>
+      <div id="notices"></div>
+    </details>
+
+    <details><summary>Local highlights (up to 6)</summary>
+      <div id="highlights"></div>
+    </details>
+
+    <details><summary>Important notice banner</summary>
+      <label class="check"><input id="emergency-on" type="checkbox"> Show this important notice at the top of the screen</label>
+      <label>Banner text<input id="emergency-text" type="text"></label>
+      <p class="help">For general guest information only. Do not rely on this board for emergency alerts.</p>
+    </details>
+
+    <details><summary>Show / hide sections & rotation</summary>
+      <div id="section-toggles"></div>
+      <label>How long each highlight shows (seconds)
+        <input id="rotationSeconds" type="range" min="10" max="20" step="1">
+        <span id="rotationVal"></span>
+      </label>
+    </details>
+
+    <div class="actions">
+      <button id="btn-preview" class="btn-secondary">Preview</button>
+      <button id="btn-draft" class="btn-secondary">Save draft</button>
+      <button id="btn-publish" class="btn-primary">Publish changes</button>
+      <button id="btn-restore" class="btn-secondary">Restore last published</button>
+      <button id="btn-cancel" class="btn-ghost">Cancel</button>
+    </div>
+
+    <details><summary>Settings</summary>
+      <label>Board name<input id="settings-boardName" type="text"></label>
+      <label>Google Calendar ICS URL<input id="settings-icsUrl" type="url"></label>
+      <label>Calendar timezone
+        <select id="settings-calTz">
+          <option value="America/Halifax">America/Halifax (Atlantic)</option>
+          <option value="America/New_York">America/New_York (Eastern)</option>
+          <option value="America/Chicago">America/Chicago (Central)</option>
+          <option value="America/Denver">America/Denver (Mountain)</option>
+          <option value="America/Los_Angeles">America/Los_Angeles (Pacific)</option>
+          <option value="Europe/London">Europe/London</option>
+          <option value="Europe/Paris">Europe/Paris</option>
+        </select>
+      </label>
+      <label>Weather latitude<input id="settings-lat" type="number" step="0.01"></label>
+      <label>Weather longitude<input id="settings-lon" type="number" step="0.01"></label>
+      <button id="btn-save-settings" class="btn-secondary">Save settings</button>
+      <p class="help">These settings affect live feeds (weather, calendar). Saved immediately — no publish needed.</p>
+    </details>
+  </div>
+  <script src="/vendor/qrcode.js"></script>
+  <script src="/staff.js"></script>
+</body>
+</html>

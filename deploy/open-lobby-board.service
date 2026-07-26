@@ -1,0 +1,15 @@
+[Unit]
+Description=Open Lobby Board server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/open-lobby-board
+ExecStart=/usr/bin/python3 /opt/open-lobby-board/server.py
+Restart=always
+RestartSec=5
+User=openlobby
+
+[Install]
+WantedBy=multi-user.target

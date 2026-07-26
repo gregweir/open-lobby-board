@@ -1,0 +1,19 @@
+# All of data/ is runtime state (seeded by setup.py / ensure_files at runtime).
+# Keep the directory itself tracked, ignore its contents.
+data/*
+!data/.gitkeep
+
+# Staff-uploaded images are runtime content, not source
+# (bundled defaults live under public/images and ARE committed)
+public/images/uploads/
+
+# Python bytecode caches
+__pycache__/
+*.pyc
+
+# Local planning docs and status files (not for GitHub)
+docs/superpowers/
+.superpowers/
+
+# Task verification screenshots
+task-*.png
