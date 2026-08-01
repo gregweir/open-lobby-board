@@ -21,6 +21,27 @@ END:VEVENT
 END:VCALENDAR
 """
 
+ICS_Z = """BEGIN:VCALENDAR
+BEGIN:VEVENT
+SUMMARY:UTC evening call
+DTSTART:20260802T223000Z
+DTEND:20260802T233000Z
+LOCATION:Online
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Halifax lunch
+DTSTART;TZID=America/Halifax:20260803T120000
+DTEND;TZID=America/Halifax:20260803T130000
+LOCATION:Main Hall
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Old cached event no tz
+DTSTART:20250915T223000
+DTEND:20250915T230000
+END:VEVENT
+END:VCALENDAR
+"""
+
 class TestCalendar(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp()
@@ -65,6 +86,38 @@ class TestCalendar(unittest.TestCase):
 
     def test_empty_ics(self):
         self.assertEqual(CAL.parse_ics("BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n"), [])
+
+
+class TestCalendarTz(unittest.TestCase):
+    def test_parse_preserves_tzid_and_z(self):
+        ev = CAL.parse_ics(ICS_Z)
+        utc = [e for e in ev if e["summary"] == "UTC evening call"][0]
+        self.assertTrue(utc["start"].endswith("Z"))
+        self.assertIsNone(utc["tz"])
+        hal = [e for e in ev if e["summary"] == "Halifax lunch"][0]
+        self.assertEqual(hal["start"], "20260803T120000")
+        self.assertEqual(hal["tz"], "America/Halifax")
+
+    def test_filter_includes_future_utc_event(self):
+        ev = CAL.parse_ics(ICS_Z)
+        out = CAL.filter_upcoming(ev, "2026-08-01T12:00:00-03:00", "America/Halifax", days=7)
+        summaries = [e["summary"] for e in out]
+        self.assertIn("UTC evening call", summaries)
+        self.assertIn("Halifax lunch", summaries)
+        self.assertNotIn("Old cached event no tz", summaries)
+
+    def test_utc_event_shown_in_venue_timezone(self):
+        ev = CAL.parse_ics(ICS_Z)
+        out = CAL.filter_upcoming(ev, "2026-08-01T12:00:00-03:00", "America/Halifax", days=7)
+        utc = [e for e in out if e["summary"] == "UTC evening call"][0]
+        self.assertEqual(utc["start"], "2026-08-02")
+        self.assertIn("7:30 PM", utc["when"])
+
+    def test_old_cache_event_without_tz_still_parses(self):
+        ev = CAL.parse_ics(ICS_Z)
+        out = CAL.filter_upcoming(ev, "2026-08-01T12:00:00-03:00", "America/Halifax", days=7)
+        self.assertNotIn("Old cached event no tz", [e["summary"] for e in out])
+
 
 if __name__ == "__main__":
     unittest.main()

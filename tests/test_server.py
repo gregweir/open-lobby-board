@@ -215,5 +215,36 @@ class TestServer(unittest.TestCase):
         finally:
             self.mod.weather.fetch_weather = original_fetch
 
+    def test_appearance_fields_round_trip(self):
+        st, body = self._post("/api/login", {"password": "testpw"})
+        token = json.loads(body)["token"]
+        st, body = self._get("/api/content")
+        content = json.loads(body)
+        content["theme"] = {"name": "slate", "colors": {"bg": "#222233"}}
+        content["size"] = "L"
+        content["weather"] = {"align": "center"}
+        content["calendar"] = {"highlightToday": False, "pinned": [
+            {"text": "Open Mic", "when": "Sat 8 PM", "show": True, "pinTop": True}]}
+        st, _ = self._post("/api/draft", {"token": token, "content": content})
+        self.assertEqual(st, 200)
+        st, _ = self._post("/api/publish", {"token": token})
+        self.assertEqual(st, 200)
+        st, body = self._get("/api/content")
+        pub = json.loads(body)
+        self.assertEqual(pub["theme"]["name"], "slate")
+        self.assertEqual(pub["size"], "L")
+        self.assertEqual(pub["weather"]["align"], "center")
+        self.assertEqual(pub["calendar"]["highlightToday"], False)
+        self.assertEqual(len(pub["calendar"]["pinned"]), 1)
+
+    def test_draft_rejects_invalid_size(self):
+        st, body = self._post("/api/login", {"password": "testpw"})
+        token = json.loads(body)["token"]
+        st, body = self._get("/api/content")
+        content = json.loads(body)
+        content["size"] = "Huge"
+        st, body = self._post("/api/draft", {"token": token, "content": content})
+        self.assertEqual(st, 400)
+
 if __name__ == "__main__":
     unittest.main()

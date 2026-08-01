@@ -33,13 +33,32 @@
       <label class="upload">Upload a new image<input id="hero-upload" type="file" accept="image/*"></label>
     </details>
 
-    <details open><summary>Background</summary>
-      <label>Background colour
-        <input id="bg-color" type="color" value="#e6f0f5">
-      </label>
-      <p class="help">A background image overrides the colour. If no image is chosen, the colour is used.</p>
+    <details open><summary>Background image</summary>
+      <p class="help">A background image overrides the background colour (set in Appearance). If no image is chosen, the colour is used.</p>
       <div id="bg-picker" class="img-picker"></div>
       <label class="upload">Upload a background image<input id="bg-upload" type="file" accept="image/*"></label>
+    </details>
+
+    <details open><summary>Appearance</summary>
+      <label>Theme
+        <select id="theme-name">
+          <option value="coastal">Coastal</option>
+          <option value="warm-inn">Warm Inn</option>
+          <option value="slate">Slate</option>
+          <option value="light">Light</option>
+        </select>
+      </label>
+      <div id="theme-colors"></div>
+      <button id="theme-reset" class="btn-ghost" type="button">Reset colours to theme</button>
+      <p class="help">Pick a theme, then fine-tune any colour. QR codes and the emergency banner keep fixed high-contrast colours.</p>
+      <label>Text size
+        <select id="size-select">
+          <option value="S">Small</option>
+          <option value="M">Medium</option>
+          <option value="L">Large</option>
+          <option value="XL">Extra large</option>
+        </select>
+      </label>
     </details>
 
     <details open><summary>Dining feature</summary>
@@ -90,6 +109,22 @@
       </label>
     </details>
 
+    <details><summary>Calendar — What's On</summary>
+      <label class="check"><input id="cal-highlight" type="checkbox"> Highlight today's events on the board</label>
+      <p class="help">Add one-off items below to pin them above the calendar feed (for events not in your Google Calendar).</p>
+      <div id="cal-pinned"></div>
+    </details>
+
+    <details><summary>Weather</summary>
+      <label>Weather alignment on the board
+        <select id="weather-align">
+          <option value="left">Left</option>
+          <option value="center">Center</option>
+          <option value="right">Right</option>
+        </select>
+      </label>
+    </details>
+
     <div class="actions">
       <button id="btn-preview" class="btn-secondary">Preview</button>
       <button id="btn-draft" class="btn-secondary">Save draft</button>
@@ -119,6 +154,7 @@
     </details>
   </div>
   <script src="/vendor/qrcode.js"></script>
+  <script src="/themes.js"></script>
   <script src="/staff.js"></script>
 </body>
 </html>

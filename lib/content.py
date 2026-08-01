@@ -1,6 +1,12 @@
 """JSON file store for the welcome board. The only writer to the data dir."""
 import json, os, tempfile, datetime, copy
 
+THEME_NAMES = ["coastal", "warm-inn", "slate", "light"]
+SIZES = ["S", "M", "L", "XL"]
+ALIGNS = ["left", "center", "right"]
+COASTAL_COLORS = {"bg": "#e6f0f5", "cardBg": "#ffffff", "ink": "#222222",
+                  "slate": "#2b3a42", "sea": "#5d7d7a", "brass": "#b08d4f", "muted": "#6b6b6b"}
+
 DEFAULT_CONTENT = {
     "version": 1,
     "publishedAt": None,
@@ -28,6 +34,10 @@ DEFAULT_CONTENT = {
     "rotationSeconds": 15,
     "backgroundColor": "#e6f0f5",
     "backgroundImage": "",
+    "theme": {"name": "coastal", "colors": dict(COASTAL_COLORS)},
+    "size": "M",
+    "weather": {"align": "left"},
+    "calendar": {"highlightToday": True, "pinned": []},
 }
 
 REQUIRED_KEYS = ["version", "publishedAt", "welcome", "heroImage", "emergency",
@@ -46,6 +56,24 @@ def validate(content: dict) -> list:
     rs = content.get("rotationSeconds", 15)
     if not isinstance(rs, int) or not (10 <= rs <= 20):
         problems.append("rotationSeconds must be an int 10-20")
+    if "theme" in content:
+        th = content["theme"]
+        if not isinstance(th, dict) or th.get("name") not in THEME_NAMES:
+            problems.append("theme.name invalid")
+        elif not isinstance(th.get("colors", {}), dict):
+            problems.append("theme.colors must be an object")
+    if "size" in content and content["size"] not in SIZES:
+        problems.append("size must be one of S,M,L,XL")
+    if "weather" in content:
+        wf = content["weather"]
+        if not isinstance(wf, dict) or wf.get("align", "left") not in ALIGNS:
+            problems.append("weather.align invalid")
+    if "calendar" in content:
+        cal = content["calendar"]
+        if not isinstance(cal, dict):
+            problems.append("calendar must be an object")
+        elif not isinstance(cal.get("pinned", []), list) or len(cal.get("pinned", [])) > 8:
+            problems.append("calendar.pinned must be a list of up to 8")
     return problems
 
 def atomic_write(path: str, text: str) -> None:

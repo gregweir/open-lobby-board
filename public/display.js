@@ -28,12 +28,28 @@ function renderContent(c){
   document.title = c.boardName || "Open Lobby Board";
   state = c;
   // Background
-  document.body.style.setProperty('--bg-color', c.backgroundColor || '#e6f0f5');
   if (c.backgroundImage) {
     document.body.style.setProperty('--bg-image', `url(/images/${c.backgroundImage})`);
   } else {
     document.body.style.removeProperty('--bg-image');
   }
+  // Theme + size (fall back to legacy backgroundColor, then coastal defaults)
+  const themeName = (c.theme && c.theme.name && THEMES[c.theme.name]) ? c.theme.name : "coastal";
+  const bundle = THEMES[themeName];
+  const colors = (c.theme && c.theme.colors) ? c.theme.colors : {};
+  const setVar = (k, v) => { if (v) document.body.style.setProperty(k, v); };
+  setVar("--card-bg", colors.cardBg || bundle.cardBg);
+  setVar("--ink", colors.ink || bundle.ink);
+  setVar("--slate", colors.slate || bundle.slate);
+  setVar("--sea", colors.sea || bundle.sea);
+  setVar("--brass", colors.brass || bundle.brass);
+  setVar("--muted", colors.muted || bundle.muted);
+  setVar("--oat", bundle.oat);
+  setVar("--cream", bundle.cream);
+  setVar("--bg-color", colors.bg || c.backgroundColor || bundle.bg);
+  const SCALE = {S:0.85, M:1.0, L:1.15, XL:1.35};
+  document.body.style.setProperty("--font-scale", SCALE[c.size] || 1.0);
+  $("weather").className = "weather weather--" + ((c.weather && c.weather.align) || "left");
   $("welcome-headline").textContent = c.welcome.headline || "";
   $("welcome-subheadline").textContent = c.welcome.subheadline || "";
   setHero(c.heroImage);
@@ -107,27 +123,54 @@ function renderQr(c){
 }
 
 function renderWeather(w){
+  const el = $("weather");
   if(!w || w.temp == null){
-    $("weather").innerHTML = `<div class="cal-empty">Weather unavailable</div>`; return;
+    el.innerHTML = `<div class="cal-empty">Weather unavailable</div>`; return;
   }
-  $("weather").innerHTML = `
-    <div class="w-icon">${iconGlyph(w.icon)}</div>
-    <div><div class="w-temp">${Math.round(w.temp)}°</div></div>
-    <div><div class="w-cond">${esc(w.condition)}</div>
-         <div class="w-hl">H ${Math.round(w.high)}° / L ${Math.round(w.low)}°</div></div>
+  el.innerHTML = `
+    <div class="w-main">
+      <div class="w-icon">${iconGlyph(w.icon)}</div>
+      <div class="w-temp">${Math.round(w.temp)}°</div>
+      <div class="w-meta">
+        <div class="w-cond">${esc(w.condition)}</div>
+        <div class="w-hl">H ${Math.round(w.high)}° / L ${Math.round(w.low)}°</div>
+      </div>
+    </div>
     <div class="w-summary">${esc(w.summary||"")}</div>
     <div class="w-forecast">${(w.forecast||[]).map(d=>
       `<div class="day">${dayShort(d.date)}<br>${Math.round(d.high)}° / ${Math.round(d.low)}°</div>`).join("")}</div>`;
 }
 
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + "-" +
+    String(d.getMonth()+1).padStart(2,"0") + "-" +
+    String(d.getDate()).padStart(2,"0");
+}
+
 function renderCalendar(cal){
   const el = $("calendar");
-  if(!cal || !cal.ok || !cal.events.length){
-    el.innerHTML = `<h2>What's On</h2><p class="cal-empty">No scheduled events today</p>`; return;
+  const c = state || {};
+  const highlight = !(c.calendar && c.calendar.highlightToday === false);
+  const pinned = ((c.calendar && c.calendar.pinned) || [])
+    .filter(p => p.show && p.text)
+    .sort((a,b) => (b.pinTop ? 1 : 0) - (a.pinTop ? 1 : 0));
+  const feed = (cal && cal.ok && cal.events) ? cal.events.slice(0,6) : [];
+  if(!pinned.length && !feed.length){
+    el.innerHTML = `<h2>What's On</h2><p class="cal-empty">No scheduled events today</p>`;
+    return;
   }
-  el.innerHTML = `<h2>What's On</h2><ul class="cal-list">` +
-    cal.events.slice(0,6).map(e=>`<li><span class="when">${esc(e.when)}</span>${esc(e.summary)}</li>`).join("") +
-    `</ul>`;
+  const today = todayStr();
+  let html = `<h2>What's On</h2><ul class="cal-list">`;
+  pinned.forEach(p => {
+    html += `<li class="pinned"><span class="when">${esc(p.when||"")}</span>${esc(p.text)}<span class="pin-mark"> ★</span></li>`;
+  });
+  feed.forEach(e => {
+    const cls = (highlight && e.start === today) ? " is-today" : "";
+    html += `<li class="${cls.trim()}"><span class="when">${esc(e.when)}</span>${esc(e.summary)}</li>`;
+  });
+  html += `</ul>`;
+  el.innerHTML = html;
 }
 
 const ICONS = {sun:"☀", "sun-cloud":"⛅", "cloud-sun":"⛅", cloud:"☁", fog:"🌫",
@@ -159,12 +202,8 @@ function clock(){
 
 async function refreshAll(){
   try{ const c = await get("/api/content"); renderContent(c); }catch(e){}
-  const [weatherResult, calendarResult] = await Promise.allSettled([
-    get("/api/weather"),
-    get("/api/calendar")
-  ]);
-  renderWeather(weatherResult.status === "fulfilled" ? weatherResult.value : null);
-  renderCalendar(calendarResult.status === "fulfilled" ? calendarResult.value : null);
+  try{ renderWeather(await get("/api/weather")); }catch(e){}
+  try{ renderCalendar(await get("/api/calendar")); }catch(e){}
 }
 
 // --- Preview mode (staff "Preview" button opens this tab with a draft) ---

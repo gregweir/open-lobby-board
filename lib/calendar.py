@@ -20,7 +20,8 @@ def _parse_dt(value, params):
     if all_day:
         # normalize YYYYMMDD -> YYYY-MM-DD for display/consistency
         value = f"{value[:4]}-{value[4:6]}-{value[6:8]}"
-    return value, all_day
+    tzid = params.get("TZID")  # None for Z-suffix or naive values
+    return value, all_day, tzid
 
 def parse_ics(text: str) -> list:
     lines = _unfold(text)
@@ -29,7 +30,7 @@ def parse_ics(text: str) -> list:
     for line in lines:
         if line == "BEGIN:VEVENT":
             cur = {"summary": "", "start": None, "end": None,
-                   "all_day": False, "location": ""}
+                   "all_day": False, "location": "", "tz": None}
         elif line == "END:VEVENT":
             if cur is not None and cur["start"]:
                 events.append(cur)
@@ -48,57 +49,70 @@ def parse_ics(text: str) -> list:
             elif name == "LOCATION":
                 cur["location"] = value
             elif name in ("DTSTART", "DTEND"):
-                v, all_day = _parse_dt(value, params)
+                v, all_day, tzid = _parse_dt(value, params)
                 if name == "DTSTART":
                     cur["start"] = v
                     cur["all_day"] = all_day
+                    cur["tz"] = tzid
                 else:
                     cur["end"] = v
     return events
 
-def _tzinfo(tz):
+def _to_dt(s, all_day, tz, event_tz=None):
+    if all_day:
+        return datetime.datetime.strptime(s, "%Y-%m-%d").replace(tzinfo=datetime.timezone.utc)
     try:
         from zoneinfo import ZoneInfo
-        return ZoneInfo(tz)
+        display_z = ZoneInfo(tz)
     except Exception:
-        return datetime.timezone.utc
-
-def _to_dt(s, all_day, tz):
-    z = _tzinfo(tz)
-    if all_day:
-        return datetime.datetime.strptime(s, "%Y-%m-%d").replace(tzinfo=z)
-    # Treat feed times as the configured zone, falling back to UTC when the
-    # platform does not have an IANA timezone database.
-    return datetime.datetime.strptime(s, "%Y%m%dT%H%M%S").replace(tzinfo=z)
+        display_z = datetime.timezone.utc
+    if s.endswith("Z"):
+        s2, z = s[:-1], datetime.timezone.utc
+    elif event_tz:
+        try:
+            from zoneinfo import ZoneInfo
+            z = ZoneInfo(event_tz)
+        except Exception:
+            z = display_z
+        s2 = s
+    else:
+        s2, z = s, display_z  # naive local value -> configured tz
+    return datetime.datetime.strptime(s2, "%Y%m%dT%H%M%S").replace(tzinfo=z)
 
 def filter_upcoming(events, now_iso, tz, days=7):
-    now = datetime.datetime.fromisoformat(now_iso)
-    z = _tzinfo(tz)
-    now = now.replace(tzinfo=z) if now.tzinfo is None else now.astimezone(z)
+    try:
+        from zoneinfo import ZoneInfo
+        now = datetime.datetime.fromisoformat(now_iso).astimezone(ZoneInfo(tz))
+        display_z = ZoneInfo(tz)
+    except Exception:
+        now = datetime.datetime.fromisoformat(now_iso)
+        display_z = datetime.timezone.utc
     horizon = now + datetime.timedelta(days=days)
     out = []
     for e in events:
         try:
-            start = _to_dt(e["start"], e["all_day"], tz)
+            start = _to_dt(e["start"], e["all_day"], tz, e.get("tz"))
         except Exception:
             continue
         end = start
         if e["end"]:
             try:
-                end = _to_dt(e["end"], e["all_day"], tz)
+                end = _to_dt(e["end"], e["all_day"], tz, e.get("tz"))
             except Exception:
                 end = start
-        if end < now:
-            continue  # past-today event
-        if start.date() > horizon.date():
+        # show times in the venue timezone; all-day dates are not shifted
+        local_start = start if e["all_day"] else start.astimezone(display_z)
+        local_end = end if e["all_day"] else end.astimezone(display_z)
+        if local_end < now:
+            continue
+        if local_start.date() > horizon.date():
             continue
         if e["all_day"]:
-            when = start.strftime("%a %b %d").lstrip("0").replace(" 0", " ")
+            when = local_start.strftime("%a %b %d").lstrip("0").replace(" 0", " ")
         else:
-            hour = start.strftime("%I").lstrip("0") or "0"
-            when = f"{start.strftime('%a %b %d')}, {hour}:{start.strftime('%M %p')}"
+            when = local_start.strftime("%a %b %d, %-I:%M %p")
         out.append({"summary": e["summary"], "when": when,
-                    "start": start.date().isoformat(), "all_day": e["all_day"],
+                    "start": local_start.date().isoformat(), "all_day": e["all_day"],
                     "location": e["location"]})
     out.sort(key=lambda x: x["start"])
     return out

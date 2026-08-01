@@ -76,12 +76,47 @@ class TestContent(unittest.TestCase):
         C.atomic_write(p, "{}")
         with open(p) as f: self.assertEqual(f.read(), "{}")
 
-def test_default_content_has_background_fields():
-    defaults = C.DEFAULT_CONTENT
-    assert "backgroundColor" in defaults
-    assert defaults["backgroundColor"] == "#e6f0f5"
-    assert "backgroundImage" in defaults
-    assert defaults["backgroundImage"] == ""
+class TestAppearance(unittest.TestCase):
+    def test_default_content_has_background_fields(self):
+        defaults = C.DEFAULT_CONTENT
+        assert "backgroundColor" in defaults
+        assert defaults["backgroundColor"] == "#e6f0f5"
+        assert "backgroundImage" in defaults
+        assert defaults["backgroundImage"] == ""
+
+    def test_defaults_have_appearance_fields(self):
+        c = C.DEFAULT_CONTENT
+        assert c["theme"]["name"] == "coastal"
+        assert c["size"] == "M"
+        assert c["weather"]["align"] == "left"
+        assert c["calendar"]["highlightToday"] is True
+        assert c["calendar"]["pinned"] == []
+        assert C.validate(C.DEFAULT_CONTENT) == []
+
+    def test_validate_rejects_bad_size_and_align(self):
+        c = copy.deepcopy(C.DEFAULT_CONTENT)
+        c["size"] = "Huge"
+        assert "size" in " ".join(C.validate(c))
+        c = copy.deepcopy(C.DEFAULT_CONTENT)
+        c["weather"] = {"align": "diagonal"}
+        assert "weather.align" in " ".join(C.validate(c))
+
+    def test_validate_rejects_bad_theme_name(self):
+        c = copy.deepcopy(C.DEFAULT_CONTENT)
+        c["theme"] = {"name": "nope", "colors": {}}
+        assert "theme.name" in " ".join(C.validate(c))
+
+    def test_validate_caps_pinned(self):
+        c = copy.deepcopy(C.DEFAULT_CONTENT)
+        c["calendar"] = {"highlightToday": True,
+                         "pinned": [{"text": "x", "when": "", "show": True, "pinTop": True}] * 9}
+        assert "calendar.pinned" in " ".join(C.validate(c))
+
+    def test_old_content_without_appearance_still_valid(self):
+        c = copy.deepcopy(C.DEFAULT_CONTENT)
+        for k in ("theme", "size", "weather", "calendar"):
+            del c[k]
+        assert C.validate(c) == []
 
 
 if __name__ == "__main__":

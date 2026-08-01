@@ -80,9 +80,34 @@ From the staff editor:
 
 Do not use the important-information banner as an emergency notification system.
 
-## Updating
+## Staff editor controls
 
-The project does not provide unattended updates. Back up `data/` and `public/images/uploads/`, then rerun the installation command to copy the current release over the application files. The installer preserves runtime data and uploaded images.
+The staff editor at `/staff` has a few controls worth knowing:
+
+- **Appearance** — choose a theme (Coastal, Warm Inn, Slate, Light), then fine-tune any individual colour. "Reset colours to theme" returns every colour to the preset. "Text size" sets Small, Medium, Large, or Extra Large for the board text. QR codes and the important-information banner keep fixed high-contrast colours and sizing at every text size.
+- **Calendar — What's On** — "Highlight today's events" marks events that fall on the current day. Use the pinned "What's On" items for one-off notices that are not in your Google Calendar; they appear above the calendar feed. Up to eight pinned items are kept, and empty slots are left available for new entries.
+- **Weather** — set the weather panel to the left, centre, or right of its area.
+- **Removing an uploaded image** — any uploaded image (hero, background, or highlight) shows a small ✕ badge in its picker; select it to remove that image from the board.
+
+## Updating an existing installation
+
+The installer preserves your runtime data (`/opt/open-lobby-board/data/`, which holds the staff password, published board, and feed settings) and your uploaded images, so an update does not lose settings or content. Back them up first all the same.
+
+1. Back up the board, as described in the next section.
+2. On the Pi, rerun the same installation command used originally:
+
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/gregweir/open-lobby-board/main/deploy/install.sh | sudo bash
+   ```
+
+   This fetches the current release, copies the application files over the existing ones, and restarts the board service. Your data and uploads stay in place.
+3. Reboot:
+
+   ```bash
+   sudo reboot
+   ```
+
+The staff password, board content, weather and calendar settings, and uploaded images are unchanged after an update.
 
 ## Backup
 
