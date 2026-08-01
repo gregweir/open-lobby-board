@@ -45,6 +45,7 @@ function loadEditor(content){
   bindInput("dining-title","dining.title");
   bindInput("dining-featureName","dining.featureName");
   bindInput("dining-featureDesc","dining.featureDesc");
+  bindInput("dining-featureDescLong","dining.featureDescLong");
   bindInput("dining-featurePrice","dining.featurePrice");
   bindInput("dining-hours","dining.hours");
   bindInput("menuQr-url","menuQr.url");

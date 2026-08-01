@@ -2,7 +2,7 @@
 import json, os, tempfile, datetime, copy
 
 THEME_NAMES = ["coastal", "warm-inn", "slate", "light"]
-SIZES = ["S", "M", "L", "XL"]
+SIZES = ["S", "M", "L", "XL", "XXL"]
 ALIGNS = ["left", "center", "right"]
 COASTAL_COLORS = {"bg": "#e6f0f5", "cardBg": "#ffffff", "ink": "#222222",
                   "slate": "#2b3a42", "sea": "#5d7d7a", "brass": "#b08d4f", "muted": "#6b6b6b"}
@@ -15,7 +15,7 @@ DEFAULT_CONTENT = {
     "heroImage": "coastal-harbour.jpg",
     "emergency": {"on": False, "text": ""},
     "dining": {"title": "Today's Feature", "featureName": "Ask about today's special",
-               "featureDesc": "", "featurePrice": "", "hours": "Hours available at the front desk"},
+               "featureDesc": "", "featureDescLong": "", "featurePrice": "", "hours": "Hours available at the front desk"},
     "menuQr": {"url": "", "label": "Scan for Full Menu",
                "subtitle": "View the full menu on your phone", "show": False},
     "wifi": {"ssid": "", "password": "", "security": "WPA", "show": True},
@@ -63,7 +63,7 @@ def validate(content: dict) -> list:
         elif not isinstance(th.get("colors", {}), dict):
             problems.append("theme.colors must be an object")
     if "size" in content and content["size"] not in SIZES:
-        problems.append("size must be one of S,M,L,XL")
+        problems.append("size must be one of " + ",".join(SIZES))
     if "weather" in content:
         wf = content["weather"]
         if not isinstance(wf, dict) or wf.get("align", "left") not in ALIGNS:

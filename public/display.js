@@ -47,7 +47,7 @@ function renderContent(c){
   setVar("--oat", bundle.oat);
   setVar("--cream", bundle.cream);
   setVar("--bg-color", colors.bg || c.backgroundColor || bundle.bg);
-  const SCALE = {S:0.85, M:1.0, L:1.15, XL:1.35};
+  const SCALE = {S:0.85, M:1.0, L:1.15, XL:1.35, XXL:1.6};
   document.body.style.setProperty("--font-scale", SCALE[c.size] || 1.0);
   $("weather").className = "weather weather--" + ((c.weather && c.weather.align) || "left");
   $("welcome-headline").textContent = c.welcome.headline || "";
@@ -68,6 +68,7 @@ function renderContent(c){
   $("dining").innerHTML = `<h2>${esc(c.dining.title)}</h2>
     <div class="feature-name">${esc(c.dining.featureName)}</div>
     <div class="feature-desc">${esc(c.dining.featureDesc)}</div>
+    ${c.dining.featureDescLong ? `<div class="feature-desc-long">${esc(c.dining.featureDescLong)}</div>` : ""}
     <div class="feature-price">${esc(c.dining.featurePrice)}</div>
     <div class="hours">${esc(c.dining.hours)}</div>`;
   // guest info notices

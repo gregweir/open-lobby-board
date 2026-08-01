@@ -78,6 +78,7 @@ body.display{background:var(--bg-image, var(--bg-color, #e6f0f5)); color:var(--i
 
 .dining .feature-name{font-family:var(--serif); font-size:calc(32px * var(--font-scale)); color:var(--slate)}
 .dining .feature-desc{font-size:calc(24px * var(--font-scale)); color:var(--ink); margin-top:4px}
+.dining .feature-desc-long{font-size:calc(20px * var(--font-scale)); color:var(--muted); margin-top:4px; line-height:1.3; white-space:pre-wrap}
 .dining .feature-price{color:var(--brass); font-weight:700; font-size:calc(26px * var(--font-scale)); margin-top:6px}
 .dining .hours{color:var(--muted); font-size:calc(22px * var(--font-scale)); margin-top:8px}
 
@@ -110,8 +111,9 @@ body.staff{background:var(--oat); color:var(--ink); font-family:var(--sans);
 .msg.ok{background:#e2f0e2; color:#2c5e2c}
 .msg.bad{background:#f6e2e2; color:#8a2b2b}
 label{display:block; margin:14px 0; font-size:20px; color:var(--slate); font-weight:600}
-label input, label select{display:block; width:100%; padding:14px; font-size:20px;
+label input, label select, label textarea{display:block; width:100%; padding:14px; font-size:20px;
   margin-top:6px; border:1px solid #cfc6b4; border-radius:10px; background:#fff}
+label textarea{font-family:inherit; resize:vertical}
 label.check{font-weight:400; font-size:18px}
 label.check input{display:inline-block; width:auto; transform:scale(1.6); margin-right:10px}
 label.upload input[type=file]{padding:8px}

@@ -118,6 +118,16 @@ class TestAppearance(unittest.TestCase):
             del c[k]
         assert C.validate(c) == []
 
+    def test_validate_accepts_xxl(self):
+        assert "XXL" in C.SIZES
+        c = copy.deepcopy(C.DEFAULT_CONTENT)
+        c["size"] = "XXL"
+        assert C.validate(c) == []
+
+    def test_defaults_have_dining_long_desc(self):
+        assert C.DEFAULT_CONTENT["dining"]["featureDescLong"] == ""
+        assert C.validate(C.DEFAULT_CONTENT) == []
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -246,5 +246,31 @@ class TestServer(unittest.TestCase):
         st, body = self._post("/api/draft", {"token": token, "content": content})
         self.assertEqual(st, 400)
 
+    def test_size_xxl_round_trip(self):
+        st, body = self._post("/api/login", {"password": "testpw"})
+        token = json.loads(body)["token"]
+        st, body = self._get("/api/content")
+        content = json.loads(body)
+        content["size"] = "XXL"
+        st, _ = self._post("/api/draft", {"token": token, "content": content})
+        self.assertEqual(st, 200)
+        st, _ = self._post("/api/publish", {"token": token})
+        self.assertEqual(st, 200)
+        st, body = self._get("/api/content")
+        self.assertEqual(json.loads(body)["size"], "XXL")
+
+    def test_dining_long_desc_round_trip(self):
+        st, body = self._post("/api/login", {"password": "testpw"})
+        token = json.loads(body)["token"]
+        st, body = self._get("/api/content")
+        content = json.loads(body)
+        content["dining"]["featureDescLong"] = "Line one\nLine two"
+        st, _ = self._post("/api/draft", {"token": token, "content": content})
+        self.assertEqual(st, 200)
+        st, _ = self._post("/api/publish", {"token": token})
+        self.assertEqual(st, 200)
+        st, body = self._get("/api/content")
+        self.assertEqual(json.loads(body)["dining"]["featureDescLong"], "Line one\nLine two")
+
 if __name__ == "__main__":
     unittest.main()
