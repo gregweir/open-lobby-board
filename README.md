@@ -18,6 +18,12 @@ It is released as open source by **Tartanleaf.com Inc.** as a practical example 
 
 The default sample content remains set in Baddeck to acknowledge where the project was developed. The bundled photographs are fictional hospitality and Atlantic-coast scenes created for this example; they are not photographs from Gisele's Inn or its website.
 
+![Open Lobby Board running at Gisele's Inn in Baddeck, with the guest-network QR replaced by a redacted example](docs/images/open-lobby-board-giseles-public-safe.jpg)
+
+*Open Lobby Board running at Gisele's Inn in Baddeck, Nova Scotia. The guest-network QR in this publication image encodes only the word `redacted`; no guest-network credential is included.*
+
+See this project alongside Tartanleaf's other community software on the [Tartanleaf Tools page](https://www.tartanleaf.com/tools/?utm_source=github&utm_medium=referral&utm_campaign=open_lobby_board&utm_content=readme_origin).
+
 ## Network model
 
 - **Lobby display:** `http://localhost:2849/`
